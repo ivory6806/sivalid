@@ -285,21 +285,23 @@ class SertifikatController extends Controller
         ]);
     }
 
-    public function destroy(Sertifikat $sertifikat)
-    {
-        if ($sertifikat->uploaded_by !== Auth::id() && !Auth::user()->isSuperadmin()) {
-            abort(403);
-        }
-
-        if ($sertifikat->file_asli) {
-            Storage::disk('public')->delete('sertifikat/' . $sertifikat->file_asli);
-        }
-        if ($sertifikat->file_disahkan) {
-            Storage::disk('public')->delete('sertifikat_disahkan/' . $sertifikat->file_disahkan);
-        }
-        $sertifikat->delete();
-
-        return redirect()->route('sertifikat.index')
-            ->with('success', 'Sertifikat berhasil dihapus.');
+public function destroy(Sertifikat $sertifikat)
+{
+    if ($sertifikat->uploaded_by !== Auth::id() && !Auth::user()->isSuperadmin()) {
+        abort(403);
     }
+
+    if ($sertifikat->file_asli) {
+        Storage::disk('public')->delete('sertifikat/' . $sertifikat->file_asli);
+    }
+    if ($sertifikat->file_disahkan) {
+        Storage::disk('public')->delete('sertifikat_disahkan/' . $sertifikat->file_disahkan);
+    }
+
+    // Ubah dari delete() menjadi forceDelete() agar benar-benar terhapus dari DB
+    $sertifikat->forceDelete();
+
+    return redirect()->route('sertifikat.index')
+        ->with('success', 'Sertifikat berhasil dihapus.');
+}
 }
